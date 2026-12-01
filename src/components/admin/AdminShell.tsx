@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  CalendarCheck, LayoutDashboard, LogOut, Menu, X, MapPin, MessageSquare, Settings, ShieldCheck, Ticket, UserCheck, Users, Wallet
+  CalendarCheck, LayoutDashboard, LogOut, Menu, X, MapPin, UserCircle, MessageSquare, Settings, ShieldCheck, Ticket, UserCheck, Users, Wallet
 } from 'lucide-react';
 import { fetchDashboard } from '../../services/adminService';
 import { AdminGuideReviewScreen } from '../screens/AdminGuideReviewScreen';
@@ -9,11 +9,12 @@ import { DashboardTab } from './DashboardTab';
 import { BookingsTab, GuidesTab, UsersTab, WithdrawalsTab } from './OperationsTabs';
 import { DestinationsTab, VouchersTab } from './CatalogTabs';
 import { SettingsTab } from './SettingsTab';
+import { AccountTab } from './AccountTab';
 import { useLoad } from './ui';
 
 export type AdminTab =
   | 'ringkasan' | 'pemesanan' | 'verifikasi' | 'pemandu' | 'pengguna' | 'penarikan'
-  | 'destinasi' | 'voucher' | 'pengaturan' | 'bantuan';
+  | 'destinasi' | 'voucher' | 'pengaturan' | 'bantuan' | 'akun';
 
 const NAV: { id: AdminTab; label: string; icon: React.ReactNode; group: string }[] = [
   { id: 'ringkasan', label: 'Ringkasan', icon: <LayoutDashboard className="w-4 h-4" />, group: 'Operasional' },
@@ -25,11 +26,13 @@ const NAV: { id: AdminTab; label: string; icon: React.ReactNode; group: string }
   { id: 'pengguna', label: 'Pengguna', icon: <Users className="w-4 h-4" />, group: 'Pengguna' },
   { id: 'destinasi', label: 'Destinasi', icon: <MapPin className="w-4 h-4" />, group: 'Katalog' },
   { id: 'voucher', label: 'Voucher', icon: <Ticket className="w-4 h-4" />, group: 'Katalog' },
-  { id: 'pengaturan', label: 'Pengaturan', icon: <Settings className="w-4 h-4" />, group: 'Katalog' }
+  { id: 'pengaturan', label: 'Pengaturan', icon: <Settings className="w-4 h-4" />, group: 'Katalog' },
+  { id: 'akun', label: 'Akun Saya', icon: <UserCircle className="w-4 h-4" />, group: 'Akun' }
 ];
 
 /** Kerangka panel admin: menu samping (desktop) / menu geser (ponsel) + penanda jumlah yang perlu tindakan. */
-export const AdminShell: React.FC<{ adminId: string; adminName: string; onLogout: () => void }> = ({ adminId, adminName, onLogout }) => {
+export const AdminShell: React.FC<{ adminId: string; adminName: string; onLogout: () => void }> = ({ adminId, adminName: initialName, onLogout }) => {
+  const [adminName, setAdminName] = useState(initialName);
   const [tab, setTabState] = useState<AdminTab>('ringkasan');
   const [menuOpen, setMenuOpen] = useState(false);
   const setTab = (t: AdminTab) => { setTabState(t); setMenuOpen(false); window.scrollTo({ top: 0 }); };
@@ -142,6 +145,7 @@ export const AdminShell: React.FC<{ adminId: string; adminName: string; onLogout
           {tab === 'destinasi' && <DestinationsTab />}
           {tab === 'voucher' && <VouchersTab />}
           {tab === 'pengaturan' && <SettingsTab />}
+          {tab === 'akun' && <AccountTab adminId={adminId} adminName={adminName} onNameChanged={setAdminName} />}
         </div>
       </main>
     </div>

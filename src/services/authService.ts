@@ -147,15 +147,52 @@ export async function signInWithProvider(provider: 'google') {
 }
 
 /** Langkah 1 pendaftaran: Supabase mengirim kode 6 digit ke email (aktifkan "Confirm email" di Auth settings). */
-export async function signUp(input: RegisterInput) {
+export async function signUp(input: RegisterInput): Promise<{ needsOtp: boolean }> {
   const fullName = input.fullName ?? input.name ?? '';
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: { data: { full_name: fullName, phone: input.phone } }
   });
-  if (error) throw error;
+  if (error) {
+    // Batas kirim email bawaan Supabase sangat kecil (beberapa email per jam) dan sering menjadi penyebab OTP tidak masuk.
+    if (error.status === 429 || /rate limit/i.test(error.message)) {
+      throw new Error('Terlalu banyak permintaan kode. Tunggu beberapa menit lalu coba lagi.');
+    }
+    throw error;
+  }
+  // Email sudah terdaftar & terverifikasi: Supabase berpura-pura sukses (anti-enumerasi) dan TIDAK mengirim email apa pun.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw new Error('Email ini sudah terdaftar. Silakan masuk, atau gunakan "Lupa password" jika lupa kata sandi.');
+  }
+  // "Confirm email" nonaktif di Supabase: akun langsung aktif dan sesi dibuat, tidak ada email OTP.
+  if (data.session) {
+    pendingRegistration = input;
+    await applyRegistrationProfile(input);
+    pendingRegistration = null;
+    return { needsOtp: false };
+  }
   pendingRegistration = input;
+  return { needsOtp: true };
+}
+
+async function applyRegistrationProfile(input: RegisterInput) {
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return;
+  await supabase
+    .from('profiles')
+    .update({
+      gender: input.gender || null,
+      birth_date: input.birthDate || null,
+      address: input.address || null,
+      city: input.city || null,
+      nationality: input.nationality || null,
+      languages: input.languages ?? [],
+      travel_preferences: input.travelPreferences ?? [],
+      emergency_name: input.emergencyName || input.emergencyContact?.name || null,
+      emergency_phone: input.emergencyPhone || input.emergencyContact?.phone || null
+    })
+    .eq('id', data.user.id);
 }
 
 /** Langkah 2: verifikasi kode OTP, lalu lengkapi profil. */
@@ -164,25 +201,7 @@ export async function verifySignUpOtp(email: string, token: string, input?: Regi
   if (error) throw error;
   const reg = input ?? (pendingRegistration?.email === email ? pendingRegistration : null);
   pendingRegistration = null;
-  if (!reg) return;
-  input = reg;
-  const { data } = await supabase.auth.getUser();
-  if (data.user) {
-    await supabase
-      .from('profiles')
-      .update({
-        gender: input.gender || null,
-        birth_date: input.birthDate || null,
-        address: input.address || null,
-        city: input.city || null,
-        nationality: input.nationality || null,
-        languages: input.languages ?? [],
-        travel_preferences: input.travelPreferences ?? [],
-        emergency_name: input.emergencyName || input.emergencyContact?.name || null,
-        emergency_phone: input.emergencyPhone || input.emergencyContact?.phone || null
-      })
-      .eq('id', data.user.id);
-  }
+  if (reg) await applyRegistrationProfile(reg);
 }
 
 export async function resendSignUpOtp(email: string) {
