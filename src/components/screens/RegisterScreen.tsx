@@ -42,7 +42,7 @@ export const RegisterScreen: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // OTP
-  const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '', '', '']);
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [resendMsg, setResendMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [resending, setResending] = useState(false);
