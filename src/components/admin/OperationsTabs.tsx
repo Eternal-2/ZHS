@@ -10,14 +10,14 @@ import {
 } from './ui';
 
 const RefreshBtn: React.FC<{ onClick: () => void; loading: boolean }> = ({ onClick, loading }) => (
-  <button onClick={onClick} className="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50" title="Muat ulang">
-    <RefreshCw className={`w-4 h-4 text-slate-600 ${loading ? 'animate-spin' : ''}`} />
+  <button onClick={onClick} className="p-2.5 rounded-xl border border-slate-400 bg-white hover:bg-slate-50" title="Muat ulang">
+    <RefreshCw className={`w-4 h-4 text-slate-700 ${loading ? 'animate-spin' : ''}`} />
   </button>
 );
 
 const SearchBox: React.FC<{ value: string; onChange: (v: string) => void; placeholder: string }> = ({ value, onChange, placeholder }) => (
   <div className="relative flex-1 min-w-[200px]">
-    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
     <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${inputCls} pl-9`} />
   </div>
 );
@@ -43,28 +43,28 @@ export const BookingsTab: React.FC = () => {
       {loading && !data ? <Spinner /> : data && data.length === 0 ? <Empty>Tidak ada pemesanan yang cocok.</Empty> : (
         <div className="space-y-2.5">
           {(data ?? []).map((b) => (
-            <div key={b.id} className="bg-white border border-slate-200 rounded-2xl p-4 grid sm:grid-cols-[1.2fr_1fr_1fr_auto] gap-3 items-center">
+            <div key={b.id} className="bg-white border border-slate-300 rounded-2xl p-4 grid sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] gap-3 items-center">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-mono text-xs font-bold text-[#19324d]">{b.code}</span>
                   <Pill cls={BOOKING_STATUS[b.status]?.cls}>{BOOKING_STATUS[b.status]?.label ?? b.status}</Pill>
                 </div>
                 <p className="text-sm font-bold text-slate-800 truncate mt-1">{b.destination_title}</p>
-                <p className="text-[11px] text-slate-500">Tur {dateId(b.tour_date)} · {b.participants} peserta</p>
+                <p className="text-xs text-slate-600">Tur {dateId(b.tour_date)} · {b.participants} peserta</p>
               </div>
               <div className="text-xs min-w-0">
-                <p className="text-slate-400 text-[10px] uppercase font-bold">Wisatawan</p>
+                <p className="text-slate-500 text-[11px] uppercase font-bold">Wisatawan</p>
                 <p className="font-semibold text-slate-800 truncate">{b.tourist_name}</p>
-                <p className="text-slate-500 truncate">{b.tourist_email}</p>
+                <p className="text-slate-600 truncate">{b.tourist_email}</p>
               </div>
               <div className="text-xs min-w-0">
-                <p className="text-slate-400 text-[10px] uppercase font-bold">Pemandu</p>
+                <p className="text-slate-500 text-[11px] uppercase font-bold">Pemandu</p>
                 <p className="font-semibold text-slate-800 truncate">{b.guide_name}</p>
-                <p className="text-slate-500">{b.payment_method ?? 'Belum ada pembayaran'}</p>
+                <p className="text-slate-600">{b.payment_method ?? 'Belum ada pembayaran'}</p>
               </div>
               <div className="sm:text-right">
                 <p className="text-sm font-black text-[#19324d]">{rupiah(b.total_amount)}</p>
-                <p className="text-[10px] text-slate-400">dibuat {dateTimeId(b.created_at)}</p>
+                <p className="text-[11px] text-slate-500">dibuat {dateTimeId(b.created_at)}</p>
               </div>
             </div>
           ))}
@@ -120,15 +120,15 @@ export const UsersTab: React.FC<{ selfId: string }> = ({ selfId }) => {
       {loading && !data ? <Spinner /> : data && data.length === 0 ? <Empty>Tidak ada pengguna yang cocok.</Empty> : (
         <div className="space-y-2">
           {(data ?? []).map((u) => (
-            <div key={u.id} className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div key={u.id} className="bg-white border border-slate-300 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm font-bold text-slate-800">{u.full_name}</p>
                   <Pill cls={ROLE_CLS[u.role]}>{u.role}</Pill>
                   {u.id === selfId && <Pill cls="bg-sky-100 text-sky-800">Anda</Pill>}
                 </div>
-                <p className="text-xs text-slate-500 truncate">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
-                <p className="text-[11px] text-slate-400">Bergabung {dateId(u.created_at)} · {u.bookings_count} booking · {u.points.toLocaleString('id-ID')} poin</p>
+                <p className="text-xs text-slate-600 truncate">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
+                <p className="text-xs text-slate-500">Bergabung {dateId(u.created_at)} · {u.bookings_count} booking · {u.points.toLocaleString('id-ID')} poin</p>
               </div>
               <div className="shrink-0">
                 {u.role === 'wisatawan' && <Btn tone="ghost" disabled={busy} onClick={() => void change(u.id, u.full_name, 'admin')}>Jadikan Admin</Btn>}
@@ -148,7 +148,7 @@ const VERIF_CLS: Record<string, { label: string; cls: string }> = {
   pending: { label: 'Menunggu verifikasi', cls: 'bg-amber-100 text-amber-800' },
   rejected: { label: 'Ditolak', cls: 'bg-red-100 text-red-700' },
   need_fix: { label: 'Perlu perbaikan', cls: 'bg-red-100 text-red-700' },
-  draft: { label: 'Draf', cls: 'bg-slate-100 text-slate-600' }
+  draft: { label: 'Draf', cls: 'bg-slate-100 text-slate-700' }
 };
 
 export const GuidesTab: React.FC = () => {
@@ -172,19 +172,19 @@ export const GuidesTab: React.FC = () => {
       {loading && !data ? <Spinner /> : data && data.length === 0 ? <Empty>Belum ada pemandu.</Empty> : (
         <div className="space-y-2.5">
           {(data ?? []).map((g) => (
-            <div key={g.id} className="bg-white border border-slate-200 rounded-2xl p-4 grid sm:grid-cols-[1.4fr_1fr_auto] gap-3 items-center">
+            <div key={g.id} className="bg-white border border-slate-300 rounded-2xl p-4 grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto] gap-3 items-center">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm font-bold text-slate-800">{g.name}</p>
                   <Pill cls={VERIF_CLS[g.verification]?.cls}>{VERIF_CLS[g.verification]?.label ?? g.verification}</Pill>
-                  {g.verification === 'approved' && <Pill cls={g.is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'}>{g.is_available ? 'Aktif' : 'Nonaktif'}</Pill>}
+                  {g.verification === 'approved' && <Pill cls={g.is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-700'}>{g.is_available ? 'Aktif' : 'Nonaktif'}</Pill>}
                 </div>
-                <p className="text-xs text-slate-500 truncate">{g.email}{g.phone ? ` · ${g.phone}` : ''}</p>
-                <p className="text-[11px] text-slate-400">{g.base_location ?? 'Lokasi belum diisi'} · tarif {rupiah(g.price)}/hari</p>
+                <p className="text-xs text-slate-600 truncate">{g.email}{g.phone ? ` · ${g.phone}` : ''}</p>
+                <p className="text-xs text-slate-500">{g.base_location ?? 'Lokasi belum diisi'} · tarif {rupiah(g.price)}/hari</p>
               </div>
               <div className="text-xs">
                 <p><strong>{g.completed}</strong> tur selesai · ⭐ {Number(g.rating).toFixed(1)} ({g.reviews} ulasan)</p>
-                <p className="text-slate-500">Saldo dompet: <strong className="text-[#19324d]">{rupiah(g.balance)}</strong></p>
+                <p className="text-slate-600">Saldo dompet: <strong className="text-[#19324d]">{rupiah(g.balance)}</strong></p>
               </div>
               <div className="shrink-0">
                 {g.verification === 'approved' && (
@@ -221,29 +221,29 @@ const WithdrawalCard: React.FC<{ w: AdminWithdrawal; busy: boolean; onDone: (app
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <div className="bg-white border border-slate-300 rounded-2xl p-4 space-y-3">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-bold text-slate-800">{w.guide_name}</p>
             <Pill cls={WD_STATUS[w.status]?.cls}>{WD_STATUS[w.status]?.label ?? w.status}</Pill>
           </div>
-          <p className="text-[11px] text-slate-400">Diajukan {dateTimeId(w.created_at)}{w.processed_at ? ` · diproses ${dateTimeId(w.processed_at)}` : ''}</p>
+          <p className="text-xs text-slate-500">Diajukan {dateTimeId(w.created_at)}{w.processed_at ? ` · diproses ${dateTimeId(w.processed_at)}` : ''}</p>
         </div>
         <p className="text-lg font-black text-[#19324d]">{rupiah(w.amount)}</p>
       </div>
 
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex items-center justify-between gap-3 flex-wrap">
+      <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs flex items-center justify-between gap-3 flex-wrap">
         <div>
           <p className="font-bold text-slate-700">{w.bank_name} · a.n. {w.account_holder}</p>
-          <p className="font-mono text-slate-600 tracking-wide">{w.account_number}</p>
+          <p className="font-mono text-slate-700 tracking-wide">{w.account_number}</p>
         </div>
         <Btn tone="ghost" onClick={() => void copy()} className="inline-flex items-center gap-1.5">
           <Copy className="w-3.5 h-3.5" /> {copied ? 'Tersalin' : 'Salin no. rekening'}
         </Btn>
       </div>
 
-      {w.admin_note && <p className="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5">Catatan: {w.admin_note}</p>}
+      {w.admin_note && <p className="text-xs text-slate-700 bg-slate-50 rounded-xl p-2.5">Catatan: {w.admin_note}</p>}
 
       {w.status === 'requested' && (rejecting ? (
         <div className="space-y-2">
@@ -295,7 +295,7 @@ export const WithdrawalsTab: React.FC<{ onChanged?: () => void }> = ({ onChanged
           {(data ?? []).map((w) => <WithdrawalCard key={w.id} w={w} busy={busy} onDone={(a, n) => void run(w, a, n)} />)}
         </div>
       )}
-      <Card><p className="text-[11px] text-slate-500">Nomor rekening saat ini tersimpan apa adanya di database. Untuk produksi, sebaiknya dienkripsi (Supabase Vault).</p></Card>
+      <Card><p className="text-xs text-slate-600">Nomor rekening saat ini tersimpan apa adanya di database. Untuk produksi, sebaiknya dienkripsi (Supabase Vault).</p></Card>
     </div>
   );
 };

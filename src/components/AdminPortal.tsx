@@ -72,7 +72,7 @@ export default function AdminPortal() {
 
   if (phase === 'checking') {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center">
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#19324d] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -81,41 +81,41 @@ export default function AdminPortal() {
   if (phase === 'panel') return <AdminShell adminId={adminId} adminName={adminName} onLogout={() => void handleLogout()} />;
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center px-4">
-      <form onSubmit={handleLogin} className="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+      <form onSubmit={handleLogin} className="w-full max-w-sm bg-white border border-slate-300 rounded-3xl p-6 sm:p-8 shadow-md space-y-5">
         <div className="text-center space-y-2">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-[#19324d] flex items-center justify-center">
             <ShieldCheck className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-xl font-black text-[#19324d]">Panel Admin ZHS</h1>
-          <p className="text-xs text-slate-500">Khusus pengelola Zam Zam Hidden Spot</p>
+          <p className="text-sm text-slate-700">Khusus pengelola Zam Zam Hidden Spot</p>
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider">Email</label>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Email</label>
           <input
             type="email"
             required
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm outline-none focus:border-[#19324d]"
+            className="w-full px-4 py-3 border border-slate-400 rounded-xl text-base sm:text-sm text-slate-900 outline-none focus:border-[#19324d] focus:ring-2 focus:ring-[#19324d]/25"
           />
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider">Password</label>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
           <input
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm outline-none focus:border-[#19324d]"
+            className="w-full px-4 py-3 border border-slate-400 rounded-xl text-base sm:text-sm text-slate-900 outline-none focus:border-[#19324d] focus:ring-2 focus:ring-[#19324d]/25"
           />
         </div>
 
-        {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3">{error}</p>}
+        {error && <p className="text-xs text-red-800 bg-red-50 border border-red-200 rounded-xl p-3">{error}</p>}
 
         <button
           type="submit"

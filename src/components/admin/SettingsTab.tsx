@@ -36,7 +36,7 @@ export const validateRules = (r: Rules): string | null => {
 const NumberInput: React.FC<{ value: number; onChange: (n: number) => void; min?: number; max?: number; suffix?: string }> = ({ value, onChange, min, max, suffix }) => (
   <div className="flex items-center gap-2">
     <input type="number" value={Number.isFinite(value) ? value : ''} min={min} max={max} className={inputCls} onChange={(e) => onChange(Number(e.target.value))} />
-    {suffix && <span className="text-xs text-slate-500 shrink-0">{suffix}</span>}
+    {suffix && <span className="text-xs text-slate-600 shrink-0">{suffix}</span>}
   </div>
 );
 
@@ -117,17 +117,17 @@ export const SettingsTab: React.FC = () => {
       >
         <div className="space-y-2">
           {[...rules.tiers].map((t, i) => ({ t, i })).sort((a, b) => a.t.min_pax - b.t.min_pax).map(({ t, i }) => (
-            <div key={i} className="grid grid-cols-[90px_90px_1fr_auto] gap-2 items-center">
+            <div key={i} className="grid grid-cols-2 sm:grid-cols-[110px_110px_1fr_auto] gap-2 items-center">
               <NumberInput value={t.min_pax} min={1} suffix="+ org" onChange={(n) => setRules({ ...rules, tiers: rules.tiers.map((x, idx) => (idx === i ? { ...x, min_pax: n } : x)) })} />
               <NumberInput value={t.discount_percent} min={0} max={90} suffix="%" onChange={(n) => setRules({ ...rules, tiers: rules.tiers.map((x, idx) => (idx === i ? { ...x, discount_percent: n } : x)) })} />
-              <input value={t.label} placeholder="Label, mis. Grup Sedang (4-9 orang)" className={inputCls} onChange={(e) => setRules({ ...rules, tiers: rules.tiers.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)) })} />
-              <button disabled={t.min_pax === 1} onClick={() => setRules({ ...rules, tiers: rules.tiers.filter((_, idx) => idx !== i) })} className="p-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-red-600 disabled:opacity-30" title={t.min_pax === 1 ? 'Tingkat 1 peserta wajib ada' : 'Hapus'}>
+              <input value={t.label} placeholder="Label, mis. Grup Sedang (4-9 orang)" className={`${inputCls} col-span-2 sm:col-span-1`} onChange={(e) => setRules({ ...rules, tiers: rules.tiers.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)) })} />
+              <button disabled={t.min_pax === 1} onClick={() => setRules({ ...rules, tiers: rules.tiers.filter((_, idx) => idx !== i) })} className="p-2.5 rounded-xl border border-slate-400 text-slate-600 hover:text-red-700 disabled:opacity-30" title={t.min_pax === 1 ? 'Tingkat 1 peserta wajib ada' : 'Hapus'}>
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-slate-500">Contoh: harga 35.000/orang dengan diskon 20% menjadi {rupiah(35000 * 0.8)}/orang.</p>
+        <p className="mt-3 text-xs text-slate-600">Contoh: harga 35.000/orang dengan diskon 20% menjadi {rupiah(35000 * 0.8)}/orang.</p>
       </Card>
 
       <Card
@@ -136,24 +136,24 @@ export const SettingsTab: React.FC = () => {
       >
         <div className="space-y-2">
           {[...rules.policies].map((p, i) => ({ p, i })).sort((a, b) => b.p.min_days_before - a.p.min_days_before).map(({ p, i }) => (
-            <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+            <div key={i} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1fr_auto] gap-2 items-center">
               <NumberInput value={p.min_days_before} min={0} suffix="hari sebelum tur (min.)" onChange={(n) => setRules({ ...rules, policies: rules.policies.map((x, idx) => (idx === i ? { ...x, min_days_before: n } : x)) })} />
               <NumberInput value={p.refund_percent} min={0} max={100} suffix="% refund" onChange={(n) => setRules({ ...rules, policies: rules.policies.map((x, idx) => (idx === i ? { ...x, refund_percent: n } : x)) })} />
-              <button disabled={p.min_days_before === 0} onClick={() => setRules({ ...rules, policies: rules.policies.filter((_, idx) => idx !== i) })} className="p-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-red-600 disabled:opacity-30" title={p.min_days_before === 0 ? 'Aturan hari-H wajib ada' : 'Hapus'}>
+              <button disabled={p.min_days_before === 0} onClick={() => setRules({ ...rules, policies: rules.policies.filter((_, idx) => idx !== i) })} className="p-2.5 rounded-xl border border-slate-400 text-slate-600 hover:text-red-700 disabled:opacity-30" title={p.min_days_before === 0 ? 'Aturan hari-H wajib ada' : 'Hapus'}>
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
         </div>
         {!problem || !problem.includes('refund') ? (
-          <div className="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Yang dilihat pengguna</p>
+          <div className="mt-4 bg-slate-50 border border-slate-300 rounded-xl p-3">
+            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Yang dilihat pengguna</p>
             <ul className="text-xs text-slate-700 space-y-0.5 list-disc pl-4">
               {describePolicies(rules.policies).map((line) => <li key={line}>{line}</li>)}
             </ul>
           </div>
         ) : null}
-        <p className="mt-3 text-[11px] text-slate-500">Pembatalan setelah pembayaran: refund dihitung dari aturan dengan jumlah hari terbesar yang masih terpenuhi. Sebelum dibayar tidak ada refund.</p>
+        <p className="mt-3 text-xs text-slate-600">Pembatalan setelah pembayaran: refund dihitung dari aturan dengan jumlah hari terbesar yang masih terpenuhi. Sebelum dibayar tidak ada refund.</p>
       </Card>
     </div>
   );

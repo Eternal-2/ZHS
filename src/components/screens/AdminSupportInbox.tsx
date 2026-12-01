@@ -97,10 +97,10 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black text-[#19324d]">Pusat Bantuan</h1>
-          <p className="text-xs text-slate-500">Tiket dari wisatawan dan pemandu</p>
+          <p className="text-xs text-slate-600">Tiket dari wisatawan dan pemandu</p>
         </div>
-        <button onClick={() => void loadList()} className="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50" title="Muat ulang">
-          <RefreshCw className={`w-4 h-4 text-slate-600 ${loading ? 'animate-spin' : ''}`} />
+        <button onClick={() => void loadList()} className="p-2.5 rounded-xl border border-slate-400 bg-white hover:bg-slate-50" title="Muat ulang">
+          <RefreshCw className={`w-4 h-4 text-slate-700 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
@@ -112,7 +112,7 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
 
       {!selected ? (
         <>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             {FILTERS.map((f) => {
               const count = tickets.filter((t) => t.status === f.id).length;
               return (
@@ -120,7 +120,7 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
                   key={f.id}
                   onClick={() => setFilter(f.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                    filter === f.id ? 'bg-[#19324d] text-white border-[#19324d]' : 'bg-white text-slate-600 border-slate-300'
+                    filter === f.id ? 'bg-[#19324d] text-white border-[#19324d]' : 'bg-white text-slate-700 border-slate-400'
                   }`}
                 >
                   {f.label} ({count})
@@ -130,8 +130,8 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
           </div>
 
           {visible.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center text-sm text-slate-500">
-              <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+            <div className="bg-white border border-slate-300 rounded-3xl p-8 text-center text-sm text-slate-600">
+              <MessageSquare className="w-8 h-8 text-slate-500 mx-auto mb-2" />
               Tidak ada tiket pada kategori ini.
             </div>
           ) : (
@@ -139,42 +139,42 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
               <button
                 key={t.id}
                 onClick={() => setSelected(t)}
-                className="w-full text-left bg-white border border-slate-200 hover:border-[#19324d] rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors"
+                className="w-full text-left bg-white border border-slate-300 hover:border-[#19324d] rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#19324d] truncate">{t.subject}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     {t.userName} · {ticketCode(t.id)} · {t.source === 'ai_handoff' ? 'dari chat AI' : 'Pusat Bantuan'}
                   </p>
                 </div>
-                <span className="text-[10px] text-slate-400 shrink-0">{timeAgo(t.updatedAt)}</span>
+                <span className="text-[11px] text-slate-500 shrink-0">{timeAgo(t.updatedAt)}</span>
               </button>
             ))
           )}
         </>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="bg-white border border-slate-300 rounded-3xl overflow-hidden shadow-sm">
+          <div className="p-4 border-b border-slate-300 flex items-center justify-between gap-3 flex-wrap">
             <button onClick={() => setSelected(null)} className="flex items-center gap-1.5 text-xs font-semibold text-[#19324d]">
               <ArrowLeft className="w-4 h-4" /> Daftar tiket
             </button>
             <div className="text-right min-w-0">
               <p className="text-sm font-bold text-[#19324d] truncate">{selected.subject}</p>
-              <p className="text-[11px] text-slate-500">{selected.userName} · {ticketCode(selected.id)}</p>
+              <p className="text-xs text-slate-600">{selected.userName} · {ticketCode(selected.id)}</p>
             </div>
           </div>
 
-          <div className="p-4 space-y-3 max-h-[55vh] overflow-y-auto bg-slate-50">
+          <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto bg-slate-50">
             {messages.map((m) => {
               const fromAdmin = m.senderId !== selected.userId;
               return (
                 <div key={m.id} className={`flex flex-col ${fromAdmin ? 'items-end' : 'items-start'}`}>
-                  <div className={`p-3 rounded-2xl text-xs max-w-[85%] leading-relaxed whitespace-pre-line ${
-                    fromAdmin ? 'bg-[#19324d] text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
+                  <div className={`p-3 rounded-2xl text-sm max-w-[88%] break-words leading-relaxed whitespace-pre-line ${
+                    fromAdmin ? 'bg-[#19324d] text-white rounded-tr-none' : 'bg-white border border-slate-300 text-slate-800 rounded-tl-none'
                   }`}>
                     {m.body}
                   </div>
-                  <span className="text-[9px] text-slate-400 mt-1 px-1">
+                  <span className="text-[10px] text-slate-500 mt-1 px-1">
                     {fromAdmin ? 'Admin' : selected.userName} · {timeAgo(m.createdAt)}
                   </span>
                 </div>
@@ -183,19 +183,19 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
             <div ref={bottomRef} />
           </div>
 
-          <div className="p-3 border-t border-slate-200 space-y-2">
+          <div className="p-3 border-t border-slate-300 space-y-2">
             {selected.status !== 'closed' && (
               <form onSubmit={send} className="flex gap-2">
                 <input
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}
                   placeholder="Tulis balasan…"
-                  className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs outline-none focus:border-[#19324d]"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 border border-slate-400 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 outline-none focus:border-[#19324d] min-w-0"
                 />
                 <button
                   type="submit"
                   disabled={busy || !reply.trim()}
-                  className="p-2.5 bg-[#19324d] text-white rounded-xl disabled:opacity-50"
+                  className="p-3 bg-[#19324d] text-white rounded-xl shrink-0 disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -204,7 +204,7 @@ export const AdminSupportInbox: React.FC<{ adminId: string }> = ({ adminId }) =>
             <button
               onClick={() => void toggleClosed()}
               disabled={busy}
-              className="w-full py-2.5 text-xs font-bold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 text-xs font-bold rounded-xl border border-slate-400 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" />
               {selected.status === 'closed' ? 'Buka kembali tiket' : 'Tandai selesai'}

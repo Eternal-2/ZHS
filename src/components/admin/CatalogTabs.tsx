@@ -82,12 +82,12 @@ const DestinationForm: React.FC<{ initial: AdminDestination; onClose: () => void
         <Field label="Gambar" hint="Tempel alamat gambar, atau unggah (otomatis diperkecil, maks 5 MB)">
           <div className="flex gap-2">
             <input value={d.image_url} placeholder="https://…" className={inputCls} onChange={(e) => set('image_url', e.target.value)} />
-            <label className={`shrink-0 px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer inline-flex items-center gap-1.5 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <label className={`shrink-0 px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-400 bg-white hover:bg-slate-50 cursor-pointer inline-flex items-center gap-1.5 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
               <Upload className="w-4 h-4" /> {uploading ? 'Mengunggah…' : 'Unggah'}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => { void pickImage(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
           </div>
-          {d.image_url && <img src={d.image_url} alt="Pratinjau" className="mt-2 h-32 rounded-xl border border-slate-200 object-cover" />}
+          {d.image_url && <img src={d.image_url} alt="Pratinjau" className="mt-2 h-32 rounded-xl border border-slate-300 object-cover" />}
         </Field>
 
         <Field label="Deskripsi">
@@ -99,23 +99,23 @@ const DestinationForm: React.FC<{ initial: AdminDestination; onClose: () => void
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Titik kumpul</span>
+            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Titik kumpul</span>
             <Btn tone="ghost" onClick={() => set('meetingPoints', [...d.meetingPoints, { name: '', description: '' }])} className="inline-flex items-center gap-1">
               <Plus className="w-3.5 h-3.5" /> Tambah
             </Btn>
           </div>
           {d.meetingPoints.map((m, i) => (
-            <div key={m.id ?? `new-${i}`} className="grid grid-cols-[1fr_1.4fr_auto] gap-2 items-start">
+            <div key={m.id ?? `new-${i}`} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-start">
               <input value={m.name} placeholder="Nama titik" className={inputCls} onChange={(e) => updateMp(i, { name: e.target.value })} />
               <input value={m.description} placeholder="Keterangan (opsional)" className={inputCls} onChange={(e) => updateMp(i, { description: e.target.value })} />
-              <button onClick={() => set('meetingPoints', d.meetingPoints.filter((_, idx) => idx !== i))} className="p-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-red-600" title="Hapus titik">
+              <button onClick={() => set('meetingPoints', d.meetingPoints.filter((_, idx) => idx !== i))} className="p-2.5 rounded-xl border border-slate-400 text-slate-600 hover:text-red-700" title="Hapus titik">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
         </div>
 
-        <div className="flex gap-2 justify-end pt-2 border-t border-slate-100">
+        <div className="flex gap-2 justify-end pt-2 border-t border-slate-200">
           <Btn tone="ghost" onClick={onClose}>Batal</Btn>
           <Btn disabled={saving || uploading} onClick={() => void save()}>{saving ? 'Menyimpan…' : 'Simpan'}</Btn>
         </div>
@@ -144,8 +144,8 @@ export const DestinationsTab: React.FC = () => {
         subtitle="Katalog wisata. Perubahan tampil di aplikasi saat pengguna membukanya kembali."
         right={
           <div className="flex gap-2">
-            <button onClick={reload} className="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50" title="Muat ulang">
-              <RefreshCw className={`w-4 h-4 text-slate-600 ${loading ? 'animate-spin' : ''}`} />
+            <button onClick={reload} className="p-2.5 rounded-xl border border-slate-400 bg-white hover:bg-slate-50" title="Muat ulang">
+              <RefreshCw className={`w-4 h-4 text-slate-700 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <Btn onClick={() => setEditing(blankDestination())} className="inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> Destinasi Baru</Btn>
           </div>
@@ -153,20 +153,20 @@ export const DestinationsTab: React.FC = () => {
       />
       <ErrorBox message={error || actionError} />
       {loading && !data ? <Spinner /> : data && data.length === 0 ? <Empty>Belum ada destinasi. Klik "Destinasi Baru".</Empty> : (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid md:grid-cols-2 gap-3">
           {(data ?? []).map((d) => (
-            <div key={d.id} className={`bg-white border rounded-2xl overflow-hidden flex ${d.is_active ? 'border-slate-200' : 'border-slate-200 opacity-70'}`}>
-              <div className="w-28 shrink-0 bg-slate-100 flex items-center justify-center">
-                {d.image_url ? <img src={d.image_url} alt={d.title} className="w-full h-full object-cover" /> : <ImageIcon className="w-6 h-6 text-slate-300" />}
+            <div key={d.id} className={`bg-white border rounded-2xl overflow-hidden flex flex ${d.is_active ? 'border-slate-300' : 'border-slate-300 opacity-70'}`}>
+              <div className="w-24 sm:w-28 shrink-0 bg-slate-100 flex items-center justify-center">
+                {d.image_url ? <img src={d.image_url} alt={d.title} className="w-full h-full object-cover" /> : <ImageIcon className="w-6 h-6 text-slate-500" />}
               </div>
               <div className="p-3 min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <p className="text-sm font-bold text-slate-800 truncate">{d.title}</p>
-                  {!d.is_active && <Pill cls="bg-slate-200 text-slate-600">Nonaktif</Pill>}
+                  {!d.is_active && <Pill cls="bg-slate-200 text-slate-700">Nonaktif</Pill>}
                 </div>
-                <p className="text-[11px] text-slate-500 truncate">{d.category} · {d.location}</p>
-                <p className="text-xs font-bold text-[#19324d]">{rupiah(d.base_price)} <span className="font-normal text-slate-400">/ orang</span></p>
-                <p className="text-[10px] text-slate-400">⭐ {(d.rating_avg ?? 0).toFixed(1)} · {d.reviews_count ?? 0} ulasan · {d.meetingPoints.length} titik kumpul</p>
+                <p className="text-xs text-slate-600 truncate">{d.category} · {d.location}</p>
+                <p className="text-xs font-bold text-[#19324d]">{rupiah(d.base_price)} <span className="font-normal text-slate-500">/ orang</span></p>
+                <p className="text-[11px] text-slate-500">⭐ {(d.rating_avg ?? 0).toFixed(1)} · {d.reviews_count ?? 0} ulasan · {d.meetingPoints.length} titik kumpul</p>
                 <div className="flex gap-1.5 pt-1">
                   <Btn tone="ghost" onClick={() => setEditing(d)}>Ubah</Btn>
                   <Btn tone={d.is_active ? 'danger' : 'success'} disabled={busy} onClick={() => void toggle(d)}>{d.is_active ? 'Nonaktifkan' : 'Aktifkan'}</Btn>
@@ -239,8 +239,8 @@ const VoucherForm: React.FC<{ initial: AdminVoucher; isNew: boolean; onClose: ()
           )}
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.is_active} onChange={(e) => setV({ ...v, is_active: e.target.checked })} /> Aktif</label>
-        <p className="text-[11px] text-slate-500">Kode berawalan <strong>POIN</strong> dipakai untuk hadiah di tab Poin dan tidak tampil di daftar voucher.</p>
-        <div className="flex gap-2 justify-end pt-2 border-t border-slate-100">
+        <p className="text-xs text-slate-600">Kode berawalan <strong>POIN</strong> dipakai untuk hadiah di tab Poin dan tidak tampil di daftar voucher.</p>
+        <div className="flex gap-2 justify-end pt-2 border-t border-slate-200">
           <Btn tone="ghost" onClick={onClose}>Batal</Btn>
           <Btn disabled={saving} onClick={() => void save()}>{saving ? 'Menyimpan…' : 'Simpan'}</Btn>
         </div>
@@ -275,14 +275,14 @@ export const VouchersTab: React.FC = () => {
           {(data ?? []).map((v) => {
             const expired = v.expires_at && new Date(v.expires_at) < new Date();
             return (
-              <div key={v.code} className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+              <div key={v.code} className="bg-white border border-slate-300 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs font-bold text-[#19324d] bg-slate-100 px-2 py-0.5 rounded">{v.code}</span>
-                    <Pill cls={v.is_active && !expired ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}>{expired ? 'Kedaluwarsa' : v.is_active ? 'Aktif' : 'Nonaktif'}</Pill>
+                    <Pill cls={v.is_active && !expired ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}>{expired ? 'Kedaluwarsa' : v.is_active ? 'Aktif' : 'Nonaktif'}</Pill>
                   </div>
                   <p className="text-sm font-bold text-slate-800 mt-1">{v.title}</p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-600">
                     {v.points_cost > 0 ? `${v.points_cost.toLocaleString('id-ID')} poin` : 'Gratis'} ·{' '}
                     {v.discount_amount != null ? `potongan ${rupiah(v.discount_amount)}` : v.discount_percent != null ? `diskon ${v.discount_percent}%` : 'tanpa potongan harga'}
                     {v.expires_at ? ` · sampai ${new Date(v.expires_at).toLocaleDateString('id-ID')}` : ''}
@@ -298,7 +298,7 @@ export const VouchersTab: React.FC = () => {
         </div>
       )}
       {editing && <VoucherForm initial={editing.v} isNew={editing.isNew} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload(); }} />}
-      <Card><p className="text-[11px] text-slate-500">Menonaktifkan voucher tidak memengaruhi voucher yang sudah ditukar pengguna sebelumnya.</p></Card>
+      <Card><p className="text-xs text-slate-600">Menonaktifkan voucher tidak memengaruhi voucher yang sudah ditukar pengguna sebelumnya.</p></Card>
     </div>
   );
 };

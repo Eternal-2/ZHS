@@ -54,33 +54,33 @@ export const BOOKING_STATUS: Record<string, { label: string; cls: string }> = {
   in_tour: { label: 'Berlangsung', cls: 'bg-violet-100 text-violet-800' },
   completed: { label: 'Selesai', cls: 'bg-emerald-100 text-emerald-800' },
   cancelled: { label: 'Dibatalkan', cls: 'bg-red-100 text-red-700' },
-  expired: { label: 'Kedaluwarsa', cls: 'bg-slate-200 text-slate-600' },
+  expired: { label: 'Kedaluwarsa', cls: 'bg-slate-200 text-slate-700' },
   disputed: { label: 'Sengketa', cls: 'bg-red-100 text-red-700' }
 };
 
 export const Pill: React.FC<{ cls?: string; children: React.ReactNode }> = ({ cls = 'bg-slate-100 text-slate-700', children }) => (
-  <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${cls}`}>{children}</span>
+  <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${cls}`}>{children}</span>
 );
 
 export const Card: React.FC<{ title?: string; right?: React.ReactNode; children: React.ReactNode; className?: string }> = ({
   title, right, children, className = ''
 }) => (
-  <section className={`bg-white border border-slate-200 rounded-3xl shadow-sm ${className}`}>
+  <section className={`bg-white border border-slate-300 rounded-3xl shadow-sm ${className}`}>
     {(title || right) && (
-      <header className="flex items-center justify-between gap-3 px-5 pt-4">
-        <h3 className="text-sm font-extrabold text-[#19324d]">{title}</h3>
+      <header className="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4">
+        <h3 className="text-base font-extrabold text-[#0f2034]">{title}</h3>
         {right}
       </header>
     )}
-    <div className="p-5">{children}</div>
+    <div className="p-4 sm:p-5">{children}</div>
   </section>
 );
 
 export const PageTitle: React.FC<{ title: string; subtitle?: string; right?: React.ReactNode }> = ({ title, subtitle, right }) => (
   <div className="flex items-start justify-between gap-3 flex-wrap">
     <div>
-      <h1 className="text-xl font-black text-[#19324d]">{title}</h1>
-      {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+      <h1 className="text-xl sm:text-2xl font-black text-[#0f2034]">{title}</h1>
+      {subtitle && <p className="text-sm text-slate-700 mt-0.5">{subtitle}</p>}
     </div>
     {right}
   </div>
@@ -88,7 +88,7 @@ export const PageTitle: React.FC<{ title: string; subtitle?: string; right?: Rea
 
 export const ErrorBox: React.FC<{ message: string; onClose?: () => void }> = ({ message, onClose }) =>
   !message ? null : (
-    <div className="bg-red-50 border border-red-300 text-red-700 text-xs rounded-2xl p-3 flex items-start gap-1.5">
+    <div className="bg-red-50 border border-red-300 text-red-800 text-xs rounded-2xl p-3 flex items-start gap-1.5">
       <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
       <span className="flex-1">{message}</span>
       {onClose && <button onClick={onClose} className="font-bold">×</button>}
@@ -96,7 +96,7 @@ export const ErrorBox: React.FC<{ message: string; onClose?: () => void }> = ({ 
   );
 
 export const Empty: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="bg-white border border-dashed border-slate-300 rounded-3xl p-10 text-center text-sm text-slate-500">{children}</div>
+  <div className="bg-white border border-dashed border-slate-400 rounded-3xl p-8 sm:p-10 text-center text-sm text-slate-700">{children}</div>
 );
 
 export const Spinner: React.FC = () => (
@@ -106,13 +106,13 @@ export const Spinner: React.FC = () => (
 );
 
 export const inputCls =
-  'w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:border-[#19324d] disabled:bg-slate-100 disabled:text-slate-500';
+  'w-full min-w-0 px-3.5 py-2.5 border border-slate-400 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 bg-white outline-none focus:border-[#19324d] focus:ring-2 focus:ring-[#19324d]/25 disabled:bg-slate-100 disabled:text-slate-600';
 
 export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
   <label className="block space-y-1">
-    <span className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider">{label}</span>
+    <span className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">{label}</span>
     {children}
-    {hint && <span className="block text-[11px] text-slate-400">{hint}</span>}
+    {hint && <span className="block text-xs text-slate-500">{hint}</span>}
   </label>
 );
 
@@ -120,27 +120,27 @@ export const Btn: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { ton
   tone = 'primary', className = '', ...props
 }) => {
   const tones = {
-    primary: 'bg-[#19324d] hover:bg-[#122438] text-white',
-    success: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-    danger: 'bg-white border border-red-300 text-red-600 hover:bg-red-50',
-    ghost: 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+    primary: 'bg-[#19324d] hover:bg-[#0f2034] text-white shadow-sm',
+    success: 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm',
+    danger: 'bg-white border border-red-400 text-red-700 hover:bg-red-50',
+    ghost: 'bg-white border border-slate-400 text-slate-700 hover:bg-slate-50'
   } as const;
   return (
     <button
       {...props}
-      className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${tones[tone]} ${className}`}
+      className={`px-3.5 py-2.5 sm:py-2 text-xs font-bold rounded-xl min-h-10 sm:min-h-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${tones[tone]} ${className}`}
     />
   );
 };
 
 export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
-  <div className="fixed inset-0 z-50 bg-black/50 flex items-start sm:items-center justify-center p-3 overflow-y-auto" onClick={onClose}>
-    <div className="bg-white rounded-3xl w-full max-w-2xl my-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+  <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto" onClick={onClose}>
+    <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-2xl sm:my-4 max-h-[92vh] overflow-y-auto shadow-xl text-slate-800" onClick={(e) => e.stopPropagation()}>
+      <div className="px-5 py-4 border-b border-slate-300 flex items-center justify-between">
         <h3 className="font-black text-[#19324d]">{title}</h3>
-        <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-500" /></button>
+        <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-600" /></button>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </div>
   </div>
 );
@@ -154,7 +154,7 @@ export const FilterTabs: React.FC<{ value: string; onChange: (v: string) => void
         key={o.id}
         onClick={() => onChange(o.id)}
         className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-          value === o.id ? 'bg-[#19324d] text-white border-[#19324d]' : 'bg-white text-slate-600 border-slate-300 hover:border-[#19324d]'
+          value === o.id ? 'bg-[#19324d] text-white border-[#19324d]' : 'bg-white text-slate-700 border-slate-400 hover:border-[#19324d]'
         }`}
       >
         {o.label}{o.count !== undefined ? ` (${o.count})` : ''}
