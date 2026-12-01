@@ -3,7 +3,8 @@ import { uploadAvatar } from '../../services/tourismService';
 import { useAppStore } from '../../store/useAppStore';
 import { 
   ArrowLeft, Star, Clock, Ticket, Gift, Moon, 
-  Bell, Globe, HelpCircle, UserCheck, LogOut, Check, ChevronRight, Camera 
+  Bell, Globe, HelpCircle, UserCheck, LogOut, Check, ChevronRight, Camera,
+  ShieldCheck, MapPin, User, Mail, Phone, Calendar, Heart
 } from 'lucide-react';
 
 export const ProfileScreen: React.FC = () => {
@@ -11,6 +12,7 @@ export const ProfileScreen: React.FC = () => {
     currentUser, 
     updateUserProfile, 
     logout, 
+    signIn,
     setActiveScreen, 
     darkMode, 
     setDarkMode, 
@@ -20,9 +22,9 @@ export const ProfileScreen: React.FC = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [langModalOpen, setLangModalOpen] = useState(false);
-  const [isGuideMode, setIsGuideMode] = useState(false);
+  const isGuide = currentUser?.role === 'pemandu';
 
-  // Edit profile form state (exact as Figma Page 18)
+  // Edit profile form state
   const [name, setName] = useState(currentUser?.name || '');
   const isoToDisplay = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : '');
   const displayToIso = (v: string) => {
@@ -81,20 +83,20 @@ export const ProfileScreen: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className={`min-h-screen pb-24 flex items-center justify-center ${darkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#f8fafc] text-slate-800'}`}>
-        <div className="max-w-md mx-auto px-6 py-12 text-center space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-3xl">
+      <div className="min-h-screen pb-24 flex items-center justify-center bg-[#F2F4F7] text-[#2B2B2B] px-4">
+        <div className="max-w-md w-full mx-auto px-6 py-10 text-center space-y-4 bg-white border border-slate-200 rounded-3xl shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-slate-100 mx-auto flex items-center justify-center text-3xl">
             👤
           </div>
-          <h2 className="text-xl font-black text-[#19324d] dark:text-white">
+          <h2 className="text-xl font-black text-[#2B2B2B]">
             Belum Masuk ke Akun
           </h2>
-          <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-[#7A818C] max-w-xs mx-auto leading-relaxed">
             Silakan masuk sebagai Wisatawan atau Pemandu untuk melihat profil, poin loyalitas, e-tiket dan voucher Anda.
           </p>
           <button
             onClick={() => setActiveScreen('login')}
-            className="w-full py-3.5 bg-[#19324d] hover:bg-[#122438] text-white font-extrabold text-xs uppercase tracking-wider rounded-full shadow-md transition-all"
+            className="w-full py-3.5 bg-[#1F3A5F] hover:bg-[#162B46] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all active:scale-98"
           >
             Masuk ke Akun
           </button>
@@ -104,44 +106,47 @@ export const ProfileScreen: React.FC = () => {
   }
 
   return (
-    <div className={`min-h-screen pb-24 ${darkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#f8fafc] text-slate-800'}`}>
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <div className={`min-h-screen pb-24 ${darkMode ? 'bg-[#0E1A2B] text-slate-100' : 'bg-[#F2F4F7] text-[#2B2B2B]'}`}>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         
-        {/* Header bar */}
-        <div className={`flex items-center justify-between pb-2 border-b ${
-          darkMode ? 'border-slate-800' : 'border-slate-200'
-        }`}>
-          <button
-            onClick={() => isEditing ? setIsEditing(false) : setActiveScreen('home')}
-            className="flex items-center gap-2 text-xs sm:text-sm font-semibold hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{isEditing ? 'Batal' : 'Kembali ke Beranda'}</span>
-          </button>
+        {/* Top Header */}
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-[#2B2B2B] dark:text-white tracking-tight">
+              {isEditing ? 'Edit Profil' : (isGuide ? 'Pengaturan Profil Pemandu' : 'Profil Pengguna')}
+            </h1>
+            <p className="text-xs text-[#7A818C] mt-0.5">
+              {isEditing ? 'Perbarui informasi dan data akun Anda' : 'Kelola preferensi akun, keamanan, dan pengaturan aplikasi'}
+            </p>
+          </div>
 
-          <h1 className="text-base sm:text-lg font-black">
-            {isEditing ? 'Edit Profil' : 'Profil Pengguna'}
-          </h1>
-
-          <div className="w-8" />
+          {isEditing && (
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-[#7A818C] hover:text-[#2B2B2B] dark:hover:text-white transition-all cursor-pointer shadow-2xs"
+            >
+              Batal
+            </button>
+          )}
         </div>
         
-        {/* EDIT PROFILE FORM (exact as Figma Page 18) */}
+        {/* EDIT PROFILE FORM */}
         {isEditing ? (
-          <form onSubmit={handleSaveProfile} className="space-y-5 animate-in fade-in">
+          <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm animate-in fade-in">
             {/* Avatar upload */}
             <div className="text-center space-y-2">
               <div className="relative w-24 h-24 mx-auto">
                 <img
                   src={currentUser?.avatar}
                   alt="Profile"
-                  className="w-full h-full rounded-full object-cover border-4 border-amber-400 shadow-md"
+                  className="w-full h-full rounded-full object-cover border-4 border-[#B8860B] shadow-md"
                 />
                 <button
                   type="button"
                   disabled={uploading}
                   onClick={() => avatarInput.current?.click()}
-                  className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#19324d] text-white shadow disabled:opacity-60"
+                  className="absolute bottom-0 right-0 p-2 rounded-full bg-[#0F172A] text-white shadow-md disabled:opacity-60 hover:bg-[#1E293B]"
                 >
                   <Camera className="w-4 h-4" />
                 </button>
@@ -151,133 +156,148 @@ export const ProfileScreen: React.FC = () => {
                 type="button"
                 disabled={uploading}
                 onClick={() => avatarInput.current?.click()}
-                className="text-xs font-bold text-sky-600 hover:underline disabled:opacity-60"
+                className="text-xs font-bold text-[#B8860B] hover:underline disabled:opacity-60 block mx-auto"
               >
-                {uploading ? 'Mengunggah…' : 'Ubah Foto'}
+                {uploading ? 'Mengunggah Foto…' : 'Ubah Foto Profil'}
               </button>
-              {avatarError && <p className="text-[11px] text-red-500">{avatarError}</p>}
+              {avatarError && <p className="text-[11px] text-red-500 font-semibold">{avatarError}</p>}
             </div>
 
             {/* Informasi Pribadi */}
-            <div className={`p-5 rounded-3xl border space-y-3.5 ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#19324d] dark:text-sky-400">
-                Informasi Pribadi
+            <div className="space-y-4 pt-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#B8860B] border-b pb-2">
+                Informasi Akun & Pribadi
               </h3>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  Nama Lengkap
+                </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Jenis Kelamin</label>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Jenis Kelamin
+                  </label>
                   <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
                   >
+                    <option value="">Pilih</option>
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                   </select>
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tanggal Lahir</label>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Tanggal Lahir (DD/MM/YYYY)
+                  </label>
                   <input
                     type="text"
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
+                    placeholder="Contoh: 15/08/1995"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nomor HP</label>
-                <input
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  readOnly
-                  title="Email dipakai untuk login dan tidak dapat diubah di sini"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none cursor-not-allowed"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Alamat</label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Kota</label>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Nomor HP
+                  </label>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Email (Akun)
+                  </label>
+                  <input
+                    type="text"
+                    disabled
+                    value={email}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 dark:bg-slate-800 dark:border-slate-700 text-xs text-slate-500 cursor-not-allowed"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Kota Domisili
+                  </label>
                   <input
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
+                    placeholder="Contoh: Purwakarta, Bandung"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Negara</label>
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Negara
+                  </label>
                   <input
                     type="text"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Kontak Darurat (exact as Figma Page 18) */}
-            <div className={`p-5 rounded-3xl border space-y-3 ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-red-600">
-                🚨 Kontak Darurat
+            {/* Kontak Darurat */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200 dark:bg-slate-800/60 dark:border-slate-700 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-red-600 flex items-center gap-1.5">
+                <Heart className="w-4 h-4 text-red-500" />
+                <span>Kontak Darurat (SOP Keamanan Tur)</span>
               </h3>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Kontak Darurat</label>
-                <input
-                  type="text"
-                  value={emergencyName}
-                  onChange={(e) => setEmergencyName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
-                />
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Nama Kontak
+                  </label>
+                  <input
+                    type="text"
+                    value={emergencyName}
+                    onChange={(e) => setEmergencyName(e.target.value)}
+                    placeholder="Nama kerabat"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nomor Kontak Darurat</label>
-                <input
-                  type="text"
-                  value={emergencyPhone}
-                  onChange={(e) => setEmergencyPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs focus:outline-none"
-                />
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Nomor HP Darurat
+                  </label>
+                  <input
+                    type="text"
+                    value={emergencyPhone}
+                    onChange={(e) => setEmergencyPhone(e.target.value)}
+                    placeholder="081234567890"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-slate-800 dark:border-slate-700 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#B8860B]"
+                  />
+                </div>
               </div>
             </div>
 
@@ -285,216 +305,329 @@ export const ProfileScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="flex-1 py-3 bg-slate-200 text-slate-800 font-bold text-xs rounded-full"
+                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="flex-1 py-3 bg-[#19324d] text-white font-bold text-xs rounded-full shadow-md"
+                className="flex-1 py-3 bg-[#B8860B] hover:bg-[#996F08] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all active:scale-98"
               >
                 Simpan Perubahan
               </button>
             </div>
           </form>
         ) : (
-          /* PROFILE DASHBOARD (exact as Figma Page 14 & 15) */
-          <>
-            {/* User Header */}
-            <div className="text-center space-y-3">
-              <img
-                src={currentUser?.avatar}
-                alt="Profile"
-                className="w-20 h-20 rounded-full object-cover border-4 border-amber-400 mx-auto shadow-md"
-              />
-              <div>
-                <h2 className="text-xl font-extrabold text-[#19324d] dark:text-white">
-                  {currentUser?.name}
-                </h2>
+          /* PROFILE DASHBOARD */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            {/* Left Card: User Identity & Poin */}
+            <div className="lg:col-span-5 space-y-5">
+              
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center space-y-4 shadow-sm">
+                <div className="relative w-24 h-24 mx-auto">
+                  <img
+                    src={currentUser?.avatar}
+                    alt="Profile"
+                    className="w-full h-full rounded-full object-cover border-4 border-[#B8860B] shadow-md"
+                  />
+                  <span className="w-5 h-5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-1" />
+                </div>
+
+                <div>
+                  {/* TEKS NAMA PENGGUNA JELAS & TEGAS (FIX WARNA NYARUH) */}
+                  <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white tracking-tight">
+                    {currentUser?.name}
+                  </h2>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                    {currentUser?.email}
+                  </p>
+                  
+                  <span className="inline-block mt-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
+                    {currentUser?.role === 'pemandu' ? 'Pemandu Lisensi BNSP' : 'Wisatawan Terverifikasi'}
+                  </span>
+                </div>
+
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="mt-2 px-4 py-1.5 bg-[#19324d] text-white text-xs font-bold rounded-full uppercase tracking-wider shadow-sm hover:bg-[#122438]"
+                  className="w-full py-2.5 bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-extrabold rounded-xl uppercase tracking-wider shadow-sm transition-all active:scale-98"
                 >
                   Kelola Profil
                 </button>
               </div>
-            </div>
 
-            {/* Points Bar (exact as Figma Page 14) */}
-            <div className={`p-5 rounded-3xl border space-y-2 shadow-sm ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-blue-500 fill-blue-500" />
-                <span className="text-xl font-black text-blue-600 dark:text-blue-400">
-                  {currentUser?.points.toLocaleString('id-ID')} Poin
-                </span>
-              </div>
-              <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                <div className="w-3/5 h-full bg-[#19324d] dark:bg-blue-500" />
-              </div>
-              <span className="text-[11px] text-slate-500 font-semibold block">
-                {currentUser?.level || 'Level 5: Heritage Expert'}
-              </span>
-            </div>
-
-            {/* Aktivitas Saya (exact as Figma Page 14) */}
-            <div className={`p-4 rounded-3xl border space-y-1 shadow-sm ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1 block">
-                AKTIVITAS SAYA
-              </span>
-
-              <button
-                onClick={() => setActiveScreen('booking-detail')}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Clock className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Riwayat Booking</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-
-              <button
-                onClick={() => setActiveScreen('live-tour')}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Ticket className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">E-Tiket Saya</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-
-              <button
-                onClick={() => setActiveScreen('voucher')}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Gift className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Voucher & Rewards</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-            </div>
-
-            {/* Pengaturan (exact as Figma Page 14) */}
-            <div className={`p-4 rounded-3xl border space-y-1 shadow-sm ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1 block">
-                PENGATURAN
-              </span>
-
-              {/* Mode Gelap Switch */}
-              <div className="w-full p-3 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Moon className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Mode Gelap</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={darkMode}
-                  onChange={(e) => setDarkMode(e.target.checked)}
-                  className="w-5 h-5 accent-[#19324d] cursor-pointer"
-                />
-              </div>
-
-              {/* Notifikasi */}
-              <button
-                onClick={() => setActiveScreen('notifications')}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Bell className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Notifikasi</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-
-              {/* Bahasa */}
-              <button
-                onClick={() => setLangModalOpen(true)}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Globe className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Bahasa</span>
-                </div>
-                <span className="text-xs text-slate-400">{selectedLanguage}</span>
-              </button>
-            </div>
-
-            {/* Bantuan */}
-            <div className={`p-4 rounded-3xl border space-y-1 shadow-sm ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1 block">
-                BANTUAN
-              </span>
-
-              <button
-                onClick={() => setActiveScreen('help-center')}
-                className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <HelpCircle className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs font-semibold">Pusat Bantuan (FAQ)</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-            </div>
-
-            {/* Mode Pengguna / Switch Pemandu (exact as Figma Page 14 & 17) */}
-            <div className={`p-5 rounded-3xl border space-y-2 shadow-sm ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                MODE PENGGUNA
-              </span>
-              <div className="flex items-center justify-between">
-                <div>
-                  <strong className="text-xs block text-[#19324d] dark:text-white">Ganti Mode Pemandu</strong>
-                  <span className="text-[11px] text-slate-500">
-                    Belum punya akun pemandu? <button onClick={() => setActiveScreen('register')} className="underline font-bold text-[#19324d] dark:text-sky-400">Daftar Pemandu</button>
+              {/* Points / Guide Status Card */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-[#B8860B] fill-[#B8860B]" />
+                    <span className="text-xl font-black text-[#0F172A] dark:text-white">
+                      {isGuide ? 'Mitra Terverifikasi' : `${currentUser?.points.toLocaleString('id-ID')} Poin`}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300">
+                    {isGuide ? 'BNSP Lisensi' : 'Tier Aktif'}
                   </span>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={isGuideMode}
-                  onChange={(e) => {
-                    setIsGuideMode(e.target.checked);
-                    if (e.target.checked) setActiveScreen('guide-dashboard');
-                  }}
-                  className="w-5 h-5 accent-[#19324d] cursor-pointer"
-                />
+
+                <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="w-full h-full bg-gradient-to-r from-[#B8860B] to-amber-400 rounded-full" />
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-slate-500 font-semibold pt-1">
+                  <span>{isGuide ? 'Pemandu Cagar Budaya & Wisata' : (currentUser?.level || 'Explorer Nusantara')}</span>
+                  {isGuide ? (
+                    <button onClick={() => setActiveScreen('guide-dashboard')} className="text-[11px] text-[#B8860B] font-bold hover:underline">
+                      Ke Dashboard →
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-[#B8860B] font-bold">Tukar Voucher →</span>
+                  )}
+                </div>
               </div>
+
             </div>
 
-            {/* Logout (exact as Figma Page 14) */}
-            <button
-              onClick={logout}
-              className="w-full py-3.5 bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs uppercase tracking-wider rounded-2xl flex items-center justify-center gap-2 transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Logout</span>
-            </button>
-          </>
+            {/* Right Card: Aktivitas, Pengaturan & Fitur */}
+            <div className="lg:col-span-7 space-y-5">
+              
+              {/* Aktivitas Pemandu / Wisatawan */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-2">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 block">
+                  {isGuide ? 'MENU & OPERASIONAL PEMANDU' : 'AKTIVITAS SAYA'}
+                </span>
+
+                {isGuide ? (
+                  <>
+                    <button
+                      onClick={() => setActiveScreen('guide-dashboard')}
+                      className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span className="text-xs font-bold text-[#0F172A] dark:text-white block">Dashboard Operasional & Booking</span>
+                          <span className="text-[10px] text-slate-400">Kelola reservasi masuk dan pencairan dana escrow</span>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveScreen('direct-chat')}
+                      className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                          <Ticket className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span className="text-xs font-bold text-[#0F172A] dark:text-white block">Chat Wisatawan</span>
+                          <span className="text-[10px] text-slate-400">Komunikasi langsung dengan tamu tur Anda</span>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => setActiveScreen('booking-detail')}
+                      className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-bold text-[#0F172A] dark:text-white">Riwayat Booking Tur</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveScreen('live-tour')}
+                      className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                          <Ticket className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-bold text-[#0F172A] dark:text-white">E-Tiket & Jadwal Aktif</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveScreen('voucher')}
+                      className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                          <Gift className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-bold text-[#0F172A] dark:text-white">Voucher & Rewards Promo</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Pengaturan & Aksesibilitas */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-2">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 block">
+                  PENGATURAN & PREFERENSI
+                </span>
+
+                {/* Mode Gelap */}
+                <div className="w-full p-3 rounded-2xl flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300">
+                      <Moon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-[#0F172A] dark:text-white block">Tampilan Gelap</span>
+                      <span className="text-[10px] text-slate-400">Sesuaikan kenyamanan mata</span>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={darkMode}
+                    onChange={(e) => setDarkMode(e.target.checked)}
+                    className="w-5 h-5 accent-[#B8860B] cursor-pointer"
+                  />
+                </div>
+
+                {/* Notifikasi */}
+                <button
+                  onClick={() => setActiveScreen('notifications')}
+                  className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                      <Bell className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold text-[#0F172A] dark:text-white">Notifikasi & Peringatan Tur</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+
+                {/* Bahasa */}
+                <button
+                  onClick={() => setLangModalOpen(true)}
+                  className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                      <Globe className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold text-[#0F172A] dark:text-white">Bahasa Aplikasi</span>
+                  </div>
+                  <span className="text-xs font-semibold text-[#B8860B]">{selectedLanguage}</span>
+                </button>
+              </div>
+
+              {/* Bantuan & Role Switch */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 block">
+                  BANTUAN & MITRA
+                </span>
+
+                <button
+                  onClick={() => setActiveScreen('help-center')}
+                  className="w-full p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-[#B8860B]">
+                      <HelpCircle className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold text-[#0F172A] dark:text-white">Pusat Bantuan & Layanan Escrow (FAQ)</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+
+                {isGuide ? (
+                  <div className="p-3 bg-amber-50/70 dark:bg-slate-800/50 rounded-2xl border border-amber-200/80 dark:border-slate-700 flex items-center justify-between">
+                    <div>
+                      <strong className="text-xs font-bold block text-[#2B2B2B] dark:text-white">
+                        Dashboard Operasional Pemandu
+                      </strong>
+                      <span className="text-[11px] text-[#7A818C]">
+                        Kembali ke operasional dan monitor tamu
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setActiveScreen('guide-dashboard')}
+                      className="px-3.5 py-1.5 bg-[#1F3A5F] hover:bg-[#162B46] text-white text-[11px] font-bold rounded-xl transition-all shadow-2xs cursor-pointer"
+                    >
+                      Buka Dashboard
+                    </button>
+                  </div>
+                ) : (
+                  <div className="p-4 bg-amber-50/60 dark:bg-slate-800/50 rounded-2xl border border-amber-200/70 dark:border-slate-700 space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-slate-700 text-[#E0A93A] flex items-center justify-center shrink-0 mt-0.5">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <strong className="text-xs font-bold block text-[#2B2B2B] dark:text-white">
+                          Punya Akun Mitra Pemandu?
+                        </strong>
+                        <span className="text-[11px] text-[#7A818C] block leading-tight mt-0.5">
+                          Akun Wisatawan dan Mitra Pemandu terpisah. Beralih ke akun Pemandu untuk membuka panel operasional.
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={async () => {
+                          await signIn('pemandu@zamzam.id', '12345678');
+                        }}
+                        className="flex-1 py-2 bg-[#1F3A5F] hover:bg-[#162B46] text-white text-[11px] font-bold rounded-xl transition-all shadow-xs cursor-pointer text-center"
+                      >
+                        Beralih ke Akun Pemandu
+                      </button>
+                      <button
+                        onClick={() => {
+                          logout();
+                          setActiveScreen('login');
+                        }}
+                        className="px-3 py-2 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#7A818C] dark:text-slate-200 text-[11px] font-bold rounded-xl border border-slate-200 dark:border-slate-600 transition-all cursor-pointer"
+                      >
+                        Login Lain
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Logout Button */}
+              <button
+                onClick={logout}
+                className="w-full py-3.5 bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs uppercase tracking-wider rounded-2xl flex items-center justify-center gap-2 transition-colors border border-red-200"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Keluar dari Akun</span>
+              </button>
+
+            </div>
+
+          </div>
         )}
 
       </div>
 
-      {/* MODAL PILIH BAHASA (exact as Figma Page 13) */}
+      {/* MODAL PILIH BAHASA */}
       {langModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
-            <h3 className="font-extrabold text-base text-[#19324d] dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
-              Pilih Bahasa
+            <h3 className="font-extrabold text-base text-[#0F172A] dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
+              Pilih Bahasa Aplikasi
             </h3>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {languages.map((lang) => (
                 <button
                   key={lang}
@@ -505,12 +638,12 @@ export const ProfileScreen: React.FC = () => {
                   }}
                   className={`w-full p-3 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors ${
                     selectedLanguage === lang
-                      ? 'bg-sky-50 dark:bg-slate-800 text-[#19324d] dark:text-sky-400 font-bold'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'
+                      ? 'bg-[#FFFFF0] text-[#B8860B] border border-[#B8860B]/30 font-bold'
+                      : 'hover:bg-slate-50 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <span>{lang}</span>
-                  {selectedLanguage === lang && <Check className="w-4 h-4 text-blue-600" />}
+                  {selectedLanguage === lang && <Check className="w-4 h-4 text-[#B8860B]" />}
                 </button>
               ))}
             </div>

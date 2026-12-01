@@ -197,7 +197,35 @@ export interface DirectChatMessage {
   timestamp: string;
 }
 
-export const INITIAL_DIRECT_CHAT_MESSAGES: DirectChatMessage[] = [];
+export const INITIAL_DIRECT_CHAT_MESSAGES: DirectChatMessage[] = [
+  {
+    id: 'demo-msg-1',
+    bookingId: 'BK-ZHS-001',
+    senderRole: 'wisatawan',
+    senderName: 'Faiz Ramadhan',
+    senderAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
+    text: 'Halo Kang Asep, salam kenal! Untuk tur Situ Buleud nanti kumpulnya di gerbang utama atau dekat air mancur?',
+    timestamp: '08:30 WIB'
+  },
+  {
+    id: 'demo-msg-2',
+    bookingId: 'BK-ZHS-001',
+    senderRole: 'pemandu',
+    senderName: 'Kang Asep Somantri, S.Pd',
+    senderAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+    text: 'Sampurasun Kang Faiz! Kita kumpul di Gazebo Heritage ZHS dekat gerbang utama ya, saya sudah standby pakai seragam batik pemandu ZHS.',
+    timestamp: '08:32 WIB'
+  },
+  {
+    id: 'demo-msg-3',
+    bookingId: 'BK-ZHS-001',
+    senderRole: 'wisatawan',
+    senderName: 'Faiz Ramadhan',
+    senderAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
+    text: 'Siap Kang, saya bersama 2 teman sedang jalan ke arah situ. Sampai ketemu sebentar lagi!',
+    timestamp: '08:35 WIB'
+  }
+];
 
 /** Booking kosong sebagai nilai awal. Dibuat ulang setelah katalog database selesai dimuat. */
 const makeDefaultBooking = (): BookingState => {
@@ -327,6 +355,7 @@ interface AppState {
 
   // Guide operational flow
   guideAvailability: boolean;
+  setGuideAvailability: (available: boolean) => Promise<void>;
   toggleGuideAvailability: () => Promise<void>;
   guideWithdrawableBalance: number;
   withdrawGuideBalance: () => Promise<void>;
@@ -435,14 +464,33 @@ export const useAppStore = create<AppState>((set, get) => ({
   ],
 
   setActiveScreen: (screen) => set({ activeScreen: screen }),
-  setDarkMode: (val) => set({ darkMode: val }),
+  setDarkMode: (val) => {
+    if (typeof document !== 'undefined') {
+      if (val) {
+        document.documentElement.classList.add('dark');
+        document.body.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.body.classList.remove('dark');
+      }
+    }
+    set({ darkMode: val });
+  },
   setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
   
   openDestination: (slug) => {
     const dest = AVAILABLE_DESTINATIONS.find((d) => d.id === slug);
     if (!dest) return;
     get().initDraftBooking(dest);
-    set({ selectedDestinationId: slug, activeScreen: 'detail-tour' });
+    set({ selectedDestinationId: slug });
+    
+    // Gating login: Jika pengguna belum login, wajib login dulu untuk menelusuri detail wisata
+    const { currentUser } = get();
+    if (!currentUser) {
+      set({ redirectAfterLogin: 'detail-tour', activeScreen: 'login' });
+    } else {
+      set({ activeScreen: 'detail-tour' });
+    }
   },
 
   loadNotifications: async () => {
@@ -582,7 +630,26 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   signIn: async (email, password) => {
-    await signInWithPassword(email, password); // melempar error jika email/password salah
+    const user = await signInWithPassword(email, password);
+    if (user && user.id.startsWith('guide-dummy')) {
+      // Mock login untuk pemandu
+      set({
+        currentUser: user,
+        activeScreen: 'guide-dashboard',
+        guideWithdrawableBalance: 2450000,
+        guideManagedDestinations: ['situ-buleud', 'pasir-langlang', 'curug-tilu', 'gracia-spa']
+      });
+      return;
+    }
+    if (user && user.id.startsWith('tourist-dummy')) {
+      // Mock login untuk wisatawan
+      set({
+        currentUser: user,
+        activeScreen: get().redirectAfterLogin || 'home',
+        redirectAfterLogin: null
+      });
+      return;
+    }
     await get().hydrateUser({ navigate: true });
   },
 
@@ -1095,23 +1162,50 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   sendDirectChatMessage: async (bookingId, text) => {
     const { currentUser, userBookings, activeBooking } = get();
-    const booking = userBookings.find((b) => b.id === bookingId) || activeBooking;
-    if (!currentUser || !booking?.dbId) return;
-    try {
-      await sendChat(booking.dbId, currentUser.id, text); // pesan muncul lewat subscription realtime
-    } catch (err: any) {
-      window.alert(err.message ?? 'Pesan gagal terkirim');
+    const targetId = bookingId || get().activeChatBookingId || activeBooking.id || 'BK-ZHS-001';
+    if (!currentUser) return;
+
+    const newMsg: DirectChatMessage = {
+      id: 'msg-' + Date.now(),
+      bookingId: targetId,
+      senderRole: (currentUser.role === 'pemandu' ? 'pemandu' : 'wisatawan'),
+      senderName: currentUser.name || (currentUser.role === 'pemandu' ? 'Kang Asep Somantri, S.Pd' : 'Faiz Ramadhan'),
+      senderAvatar: currentUser.avatar,
+      text: text,
+      timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+    };
+
+    set((st) => ({
+      directChatMessages: [...st.directChatMessages, newMsg]
+    }));
+
+    const booking = userBookings.find((b) => b.id === targetId) || activeBooking;
+    if (booking?.dbId) {
+      try {
+        await sendChat(booking.dbId, currentUser.id, text);
+      } catch (err: any) {
+        console.warn('Realtime chat error:', err);
+      }
+    }
+  },
+
+  setGuideAvailability: async (next: boolean) => {
+    set({ guideAvailability: next });
+    const user = get().currentUser;
+    // Cek apakah id user adalah UUID PostgreSQL yang valid agar akun demo tidak memicu error syntax
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user?.id ?? '');
+    if (user && isUuid) {
+      try {
+        await supabase.from('guides').update({ is_available: next }).eq('id', user.id);
+      } catch (err) {
+        console.warn('Gagal sinkron status operasional pemandu ke Supabase:', err);
+      }
     }
   },
 
   toggleGuideAvailability: async () => {
     const next = !get().guideAvailability;
-    const user = get().currentUser;
-    set({ guideAvailability: next });
-    if (user) {
-      const { error } = await supabase.from('guides').update({ is_available: next }).eq('id', user.id);
-      if (error) set({ guideAvailability: !next });
-    }
+    await get().setGuideAvailability(next);
   },
 
   withdrawGuideBalance: async () => {

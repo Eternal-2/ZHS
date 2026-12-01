@@ -49,6 +49,19 @@ export function App() {
     void initApp();
   }, [initApp]);
 
+  // Sinkronkan class "dark" ke dokumen HTML global saat darkMode berubah
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (darkMode) {
+        document.documentElement.classList.add('dark');
+        document.body.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.body.classList.remove('dark');
+      }
+    }
+  }, [darkMode]);
+
   if (!catalogReady) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-[#19324d] text-sm font-semibold">
@@ -57,15 +70,16 @@ export function App() {
     );
   }
 
-  const isAuthScreen = activeScreen === 'welcome' || activeScreen === 'login' || activeScreen === 'register';
-  const isGuideRegistrationScreen = (
+  // Layar yang berdiri sendiri tanpa navbar utama (login, register, dan verifikasi dokumen)
+  const isDedicatedScreen = (
+    activeScreen === 'login' ||
+    activeScreen === 'register' ||
     activeScreen === 'guide-register' ||
     activeScreen === 'guide-pending-review' ||
     activeScreen === 'guide-verification-status' ||
     activeScreen === 'guide-verification-approved' ||
     activeScreen === 'guide-fix-documents'
   );
-  const isDedicatedScreen = isAuthScreen || activeScreen === 'direct-chat' || isGuideRegistrationScreen;
 
   const renderScreenContent = () => {
     switch (activeScreen) {
@@ -146,14 +160,14 @@ export function App() {
   };
 
   return (
-    <div className={`min-h-screen w-full flex flex-col justify-between ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#f8fafc] text-slate-900'
+    <div className={`min-h-screen w-full flex flex-col justify-between ${darkMode ? 'dark bg-[#0E1A2B] text-[#F2F4F7]' : 'bg-[#F2F4F7] text-[#2B2B2B]'
       }`}>
 
       {/* Top Navbar: displayed on main non-auth/non-chat screens */}
       {!isDedicatedScreen && <Navbar />}
 
       {/* Main Screen Body: 100% naturally responsive without synthetic simulator frame */}
-      <main className="flex-1 w-full">
+      <main className={`flex-1 w-full max-w-full overflow-x-hidden ${!isDedicatedScreen ? 'pb-20 md:pb-0' : ''}`}>
         {renderScreenContent()}
       </main>
 
@@ -163,8 +177,8 @@ export function App() {
       {/* Mobile Bottom Navigation Bar: visible on mobile viewports */}
       {!isDedicatedScreen && <BottomNav />}
 
-      {/* Global Modals & AI Chatbot Widget (hidden on welcome and auth screens) */}
-      {!isDedicatedScreen && <AIChatbotWidget />}
+      {/* Global Modals & AI Chatbot Widget (hidden on welcome, auth, and direct chat screens) */}
+      {!isDedicatedScreen && activeScreen !== 'direct-chat' && <AIChatbotWidget />}
       <CancelBookingModal />
 
     </div>

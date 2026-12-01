@@ -70,23 +70,23 @@ export const BookingDetailScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 pb-28 md:pb-16">
+    <div className="min-h-screen bg-[#F2F4F7] text-[#2B2B2B] pb-28 md:pb-16">
       
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#19324d] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-[#2B2B2B] tracking-tight">
               Riwayat Booking & E-Tiket
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#7A818C] mt-0.5">
               Pantau status tur aktif, akses tiket digital, dan riwayat pelepasan dana escrow
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 self-start sm:self-auto shadow-2xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#2F6B3A] self-start sm:self-auto shadow-2xs">
+            <ShieldCheck className="w-4 h-4 text-[#2F6B3A] shrink-0" />
             <span>100% Dana Aman di Rekening Escrow ZHS</span>
           </div>
         </div>

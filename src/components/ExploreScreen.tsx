@@ -81,43 +81,39 @@ export const ExploreScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 pb-24 md:pb-16">
+    <div className="min-h-screen bg-[#F2F4F7] text-[#2B2B2B] pb-24 md:pb-16">
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         
-        {/* Mode Toggle: Katalog Wisata vs Smart Search AI */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+        {/* Mode Toggle: Header and Single Smart Search AI Button */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#1F3A5F]/10">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#19324d] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-[#2B2B2B] tracking-tight">
               Eksplorasi Wisata Nusantara
             </h1>
-            <p className="text-xs text-slate-500">
-              Pilih mode penjelajahan katalog atau pencocokan otomatis dengan AI
+            <p className="text-xs text-[#7A818C]">
+              Temukan paket tur terkurasi atau gunakan rekomendasi pintar AI berbasis minat dan lokasi
             </p>
           </div>
 
-          <div className="flex items-center p-1 bg-slate-100 border border-slate-200 rounded-2xl self-start sm:self-auto shadow-2xs">
-            <button
-              onClick={() => setExploreMode('catalog')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                exploreMode === 'catalog'
-                  ? 'bg-[#19324d] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <span>🧭 Katalog Wisata</span>
-            </button>
-            <button
-              onClick={() => setExploreMode('smart-search')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                exploreMode === 'smart-search'
-                  ? 'bg-[#19324d] text-white shadow-sm'
-                  : 'text-amber-900 bg-amber-100 hover:bg-amber-200'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              <span>Smart Search AI</span>
-            </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {exploreMode === 'smart-search' ? (
+              <button
+                onClick={() => setExploreMode('catalog')}
+                className="px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 bg-[#1F3A5F] text-white shadow-sm hover:bg-[#162B46]"
+              >
+                <Compass className="w-4 h-4 text-[#F5B97A]" />
+                <span>Kembali ke Katalog Wisata</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setExploreMode('smart-search')}
+                className="px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 bg-[#1F3A5F] hover:bg-[#162B46] text-white shadow-md active:scale-95"
+              >
+                <Sparkles className="w-4 h-4 text-[#F5B97A] animate-pulse" />
+                <span>Gunakan Smart Search AI</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -126,67 +122,41 @@ export const ExploreScreen: React.FC = () => {
         ) : (
           <>
             {/* HERO SEARCH & FILTER CONTAINER */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-4 shadow-sm">
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-[#1F3A5F] dark:text-[#F5B97A] uppercase tracking-wider block">
                     ZAM ZAM HIDDEN SPOT EXPLORER
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#19324d]">
+                  <h2 className="text-xl sm:text-2xl font-black text-[#2B2B2B]">
                     Temukan Spot Wisata & Pemandu Resmi
                   </h2>
                 </div>
 
                 {/* GPS anchor badge */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900 w-fit">
-                  <MapPin className="w-3.5 h-3.5 text-sky-600" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F4F7] border border-slate-200 text-xs font-semibold text-[#2B2B2B] w-fit">
+                  <MapPin className="w-3.5 h-3.5 text-[#1F3A5F]" />
                   <span>Area: <strong>Purwakarta & Jawa Barat</strong></span>
                 </div>
-              </div>
-
-              {/* PROMINENT SMART SEARCH AI BANNER / TOMBOL */}
-              <div className="p-4 bg-gradient-to-r from-amber-50/90 to-orange-50/90 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center shrink-0 font-bold shadow-xs">
-                    <Sparkles className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <strong className="text-xs sm:text-sm font-extrabold text-[#19324d] block">
-                      Butuh Rekomendasi Instan? Gunakan Smart Search AI
-                    </strong>
-                    <span className="text-[11px] text-slate-600 leading-relaxed block">
-                      Algoritma demand-supply mencocokkan minat, budget, dan lokasi Anda dengan pemandu resmi terbaik (6 bobot penilaian 100%).
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setExploreMode('smart-search')}
-                  className="px-4 py-2.5 bg-[#19324d] hover:bg-[#122438] text-white text-xs font-bold rounded-xl shadow-xs transition-transform active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-                  <span>Jalankan Smart Search</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
               </div>
 
               {/* Search Input Box */}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Search className="w-4 h-4 text-slate-400" />
+                  <Search className="w-4 h-4 text-[#1F3A5F]" />
                 </div>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari cagar budaya, curug, air panas, atau nama pemandu..."
-                  className="w-full pl-10 pr-4 py-3 bg-[#f8fafc] border border-slate-300 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#19324d] focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-3 bg-[#F2F4F7] border border-slate-300 rounded-2xl text-xs sm:text-sm text-[#2B2B2B] placeholder:text-[#7A818C] focus:outline-none focus:border-[#1F3A5F] focus:bg-white transition-all shadow-inner"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs text-slate-400 hover:text-slate-700"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs text-[#7A818C] hover:text-[#2B2B2B]"
                   >
                     Clear
                   </button>
@@ -195,16 +165,16 @@ export const ExploreScreen: React.FC = () => {
 
           {/* Category Filter Pills & Sort */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-            {/* Category pills */}
-            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {/* Category pills (Wrapped on mobile to eliminate horizontal scrolling/slide) */}
+            <div className="flex flex-wrap gap-2 pt-1">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     activeCategory === cat
-                      ? 'bg-[#19324d] text-white shadow-sm'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                      ? 'bg-[#1F3A5F] text-white shadow-sm'
+                      : 'bg-slate-100 hover:bg-slate-200 text-[#7A818C] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
                   {cat}
@@ -212,20 +182,20 @@ export const ExploreScreen: React.FC = () => {
               ))}
             </div>
 
-            {/* Sort chips */}
-            <div className="flex items-center gap-1 text-xs shrink-0">
-              <span className="text-slate-400 font-medium mr-1 flex items-center gap-1">
-                <SlidersHorizontal className="w-3 h-3" />
+            {/* Sort chips with high-contrast active indicator */}
+            <div className="flex items-center gap-1.5 text-xs shrink-0 flex-wrap pt-1 md:pt-0">
+              <span className="text-[#7A818C] font-semibold mr-1 flex items-center gap-1">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#1F3A5F]" />
                 Urutkan:
               </span>
               {(['populer', 'rating', 'harga'] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => setSortBy(s)}
-                  className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-all ${
+                  className={`px-3 py-1.5 rounded-xl font-bold capitalize transition-all ${
                     sortBy === s
-                      ? 'bg-sky-100 text-sky-900 border border-sky-300'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-[#1F3A5F] !text-white border border-[#1F3A5F] shadow-xs'
+                      : 'text-[#7A818C] dark:text-slate-400 hover:text-[#2B2B2B] dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
                   }`}
                 >
                   {s === 'populer' ? 'Terpopuler' : s === 'rating' ? 'Rating' : 'Harga'}
@@ -238,26 +208,27 @@ export const ExploreScreen: React.FC = () => {
 
         {/* SECTION 1: DAFTAR TUR & DESTINASI WISATA (Grid 1 on Mobile, 3 on Desktop) */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-extrabold text-[#19324d]">
+              <h3 className="text-base sm:text-lg font-black text-[#2B2B2B] dark:text-white">
                 Spot Wisata Terkurasi
               </h3>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F5B97A]/20 text-[#1F3A5F] dark:text-[#F5B97A] border border-[#F5B97A]/40 font-bold shrink-0">
                 {filteredTours.length} Spot
               </span>
             </div>
 
-            <span className="text-xs text-slate-400">
-              Perlindungan Escrow 100%
-            </span>
+            <div className="text-xs text-[#2F6B3A] font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2F6B3A] shrink-0" />
+              <span>Perlindungan Escrow 100%</span>
+            </div>
           </div>
 
           {filteredTours.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-3 shadow-sm">
               <div className="text-3xl">🔍</div>
-              <h4 className="font-bold text-[#19324d] text-base">Tidak Ada Spot yang Cocok</h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <h4 className="font-bold text-[#2B2B2B] text-base">Tidak Ada Spot yang Cocok</h4>
+              <p className="text-xs text-[#7A818C] max-w-sm mx-auto">
                 Coba ubah kata kunci pencarian atau pilih kategori "Semua" untuk melihat seluruh destinasi terkurasi ZHS.
               </p>
               <button
@@ -265,7 +236,7 @@ export const ExploreScreen: React.FC = () => {
                   setSearchQuery('');
                   setActiveCategory('Semua');
                 }}
-                className="px-4 py-2 bg-[#19324d] text-white text-xs font-bold rounded-full"
+                className="px-4 py-2 bg-[#1F3A5F] text-white text-xs font-bold rounded-full"
               >
                 Reset Filter
               </button>
@@ -288,7 +259,7 @@ export const ExploreScreen: React.FC = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                       
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-extrabold text-[#19324d] shadow-sm">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0F172A]/90 backdrop-blur-md text-[10px] font-extrabold !text-white border border-white/20 shadow-md">
                         {tour.category}
                       </span>
 
@@ -335,12 +306,12 @@ export const ExploreScreen: React.FC = () => {
                   <div className="p-4 sm:p-5 pt-0">
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-slate-400 font-medium block">
+                        <span className="text-[10px] text-[#7A818C] font-medium block">
                           Tiket & Pemandu Mulai
                         </span>
-                        <span className="text-base font-black text-[#19324d]">
+                        <span className="text-base font-black text-[#1F3A5F]">
                           Rp {tour.pricePerPerson.toLocaleString('id-ID')}
-                          <span className="text-[10px] font-normal text-slate-400 ml-1">/org</span>
+                          <span className="text-[10px] font-normal text-[#7A818C] ml-1">/org</span>
                         </span>
                       </div>
 
@@ -349,7 +320,7 @@ export const ExploreScreen: React.FC = () => {
                           e.stopPropagation();
                           handleSelectTour(tour);
                         }}
-                        className="px-4 py-2 bg-[#19324d] hover:bg-[#122438] text-white font-extrabold text-xs uppercase tracking-wider rounded-full shadow-sm active:scale-95 transition-all flex items-center gap-1"
+                        className="px-4 py-2 bg-[#1F3A5F] hover:bg-[#162B46] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs active:scale-95 transition-all flex items-center gap-1"
                       >
                         <span>Pesan</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -515,14 +486,14 @@ export const ExploreScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* DANA AMAN TERJAGA BANNER (Standard across all screens) */}
-        <div className="p-4 sm:p-5 bg-sky-50 border border-sky-200 rounded-3xl flex items-start sm:items-center gap-3.5 text-xs text-sky-950 shadow-sm">
-          <ShieldCheck className="w-6 h-6 text-sky-600 shrink-0 mt-0.5 sm:mt-0" />
+        {/* DANA AMAN TERJAGA BANNER */}
+        <div className="p-4 sm:p-5 bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 rounded-3xl flex items-start sm:items-center gap-3.5 shadow-sm">
+          <ShieldCheck className="w-6 h-6 text-[#B8860B] shrink-0 mt-0.5 sm:mt-0" />
           <div className="flex-1">
-            <strong className="block text-sm text-[#19324d]">
+            <strong className="block text-sm font-black !text-slate-900 dark:!text-white">
               Jaminan Transaksi Dana Aman Terjaga (Escrow Protection)
             </strong>
-            <p className="text-[11px] text-sky-900 leading-snug mt-0.5">
+            <p className="text-[11px] !text-slate-700 dark:!text-slate-300 font-medium leading-snug mt-0.5">
               Seluruh pembayaran disimpan di Rekening Bersama ZHS dan baru dicairkan ke pemandu wisata setelah kunjungan Anda terverifikasi selesai di lokasi. Pengembalian 100% jika dibatalkan H-3.
             </p>
           </div>
