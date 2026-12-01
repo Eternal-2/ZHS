@@ -8,6 +8,9 @@ import {
   Sparkles, Star, Download, Compass
 } from 'lucide-react';
 
+// Harus sama dengan Supabase → Authentication → Email → "Email OTP Length" (di sini 8, sesuai email yang terkirim)
+const OTP_LENGTH = 8;
+
 type FormStep = 'role-select' | 'step1' | 'step2' | 'otp' | 'success';
 
 const TRAVEL_PREFS = ['Alam', 'Budaya', 'Petualangan', 'Kuliner'];
@@ -42,7 +45,7 @@ export const RegisterScreen: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // OTP
-  const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '', '', '']);
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [resendMsg, setResendMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [resending, setResending] = useState(false);
@@ -173,13 +176,14 @@ export const RegisterScreen: React.FC = () => {
       }
     } catch (err: any) {
       setOtpError(err?.message ?? 'Kode OTP tidak valid atau sudah kadaluarsa.');
+      setOtp(Array(OTP_LENGTH).fill(''));
     }
   };
 
   const handleKeypadPress = (val: string) => {
     if (val === 'backspace') {
       const next = [...otp];
-      for (let i = 5; i >= 0; i--) {
+      for (let i = OTP_LENGTH - 1; i >= 0; i--) {
         if (next[i]) {
           next[i] = '';
           break;
@@ -193,7 +197,7 @@ export const RegisterScreen: React.FC = () => {
       const next = [...otp];
       next[firstEmpty] = val;
       setOtp(next);
-      if (firstEmpty === 5) {
+      if (firstEmpty === OTP_LENGTH - 1) {
         void verifyCode(next.join(''));
       }
     }
@@ -783,16 +787,16 @@ export const RegisterScreen: React.FC = () => {
                 </div>
                 <h2 className="text-2xl font-black text-[#0F172A]">Verifikasi Kode OTP</h2>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Kode verifikasi 6 digit telah dikirimkan ke email{' '}
+                  Kode verifikasi {OTP_LENGTH} digit telah dikirimkan ke email{' '}
                   <strong className="text-[#0F172A]">{email}</strong>
                 </p>
 
-                {/* 6 Digit OTP Boxes */}
-                <div className="flex justify-center gap-2 pt-4">
+                {/* Kotak OTP (jumlah mengikuti OTP_LENGTH) */}
+                <div className="flex justify-center gap-1.5 sm:gap-2 pt-4">
                   {otp.map((digit, idx) => (
                     <div
                       key={idx}
-                      className={`w-11 h-13 rounded-xl border-2 flex items-center justify-center text-xl font-black transition-all ${
+                      className={`w-9 sm:w-10 h-12 rounded-xl border-2 flex items-center justify-center text-xl font-black transition-all ${
                         digit ? 'border-[#B8860B] text-[#0F172A] bg-amber-50/50' : 'border-slate-300 text-transparent bg-white'
                       }`}
                     >
@@ -818,6 +822,8 @@ export const RegisterScreen: React.FC = () => {
                         try {
                           await resendSignUpOtp(email.trim());
                           setSecondsLeft(300);
+                          setOtp(Array(OTP_LENGTH).fill(''));
+                          setOtpError('');
                           setResendMsg({ ok: true, text: 'Kode baru dikirim. Periksa juga folder Spam/Promosi.' });
                         } catch (err: any) {
                           setResendMsg({ ok: false, text: /rate limit|429|seconds/i.test(String(err?.message)) ? 'Terlalu sering meminta kode. Tunggu beberapa menit lalu coba lagi.' : (err?.message ?? 'Gagal mengirim ulang kode.') });
